@@ -283,7 +283,7 @@ safe(function cycleWords() {
 safe(function marquee() {
   const items = ["Oscilloscope 20MHz", "Arduino Uno R3", "Digital Multimeter", "Breadboard", "Raspberry Pi 4", "ESP32 DevKit", "Function Generator",
     "Soldering Iron", "STM32 Nucleo", "IC 555 Timer", "Servo Motor SG90", "Bench Power Supply", "8051 Trainer Kit", "Ultrasonic Sensor", "Resistor Kit"];
-  const dots = ["var(--brand)", "var(--cyan)", "var(--pink)"];
+  const dots = ["#b4bf5a", "#7f9a3a", "#4f6b2a"];
   const row = items.map((t, i) => `<span style="--c:${dots[i % 3]}">${t}</span>`).join("");
   $("#marquee").innerHTML = row + row;
 });
@@ -294,9 +294,9 @@ const scope = safe(() => {
   let w = 0, h = 0, t = 0, mx = .5, my = .5, tx = .5, ty = .5, raf = 0;
   const ctl = {running: true};
   const traces = [
-    {c: "#ffd23f", f: 1.0, a: .22, p: 0,   s: 1.0, lw: 3},
-    {c: "#52e0ff", f: 1.7, a: .15, p: 1.7, s: -.7, lw: 2},
-    {c: "#ff5fa8", f: .7,  a: .11, p: 3.1, s: .5,  lw: 2}];
+    {c: "rgba(88,112,34,.55)",  f: 1.0, a: .22, p: 0,   s: .7,  lw: 2.2},
+    {c: "rgba(150,165,64,.45)", f: 1.7, a: .15, p: 1.7, s: -.5, lw: 1.6},
+    {c: "rgba(31,43,21,.22)",   f: .7,  a: .11, p: 3.1, s: .35, lw: 1.4}];
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
     w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -304,13 +304,13 @@ const scope = safe(() => {
   function frame() {
     mx += (tx - mx) * .06; my += (ty - my) * .06;
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.strokeStyle = "rgba(31,43,21,.06)"; ctx.lineWidth = 1; ctx.beginPath();
     for (let x = 0; x <= w; x += w / 12) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
     for (let y = 0; y <= h; y += h / 6) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
     ctx.stroke();
     const amp = .45 + my * 1.1, freq = 1.4 + mx * 4.5;
     traces.forEach((tr, k) => {
-      ctx.beginPath(); ctx.strokeStyle = tr.c; ctx.lineWidth = tr.lw; ctx.shadowColor = tr.c; ctx.shadowBlur = 14; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.strokeStyle = tr.c; ctx.lineWidth = tr.lw; ctx.lineJoin = "round";
       for (let x = 0; x <= w; x += 3) {
         const u = x / w, ph = u * Math.PI * 2 * tr.f * freq + t * tr.s + tr.p;
         const y = h * (.5 + k * .04) - Math.sin(ph) * h * tr.a * amp - Math.sin(ph * 3 + t) * h * tr.a * .22 * amp * (k === 0 ? 1 : .4);
@@ -318,8 +318,7 @@ const scope = safe(() => {
       }
       ctx.stroke();
     });
-    ctx.shadowBlur = 0;
-    t += .022;
+    t += .016;
     raf = (ctl.running && !REDUCE) ? requestAnimationFrame(frame) : 0;
   }
   ctl.start = () => { if (!raf) { size(); raf = requestAnimationFrame(frame); } };
@@ -346,6 +345,18 @@ safe(function journeyLine() {
   if (!("IntersectionObserver" in window)) return el.classList.add("in");
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } }), {threshold: .35});
   io.observe(el);
+});
+
+/* gentle fade-up as each home section enters view */
+safe(function reveal() {
+  if (!("IntersectionObserver" in window) || REDUCE) return;
+  const targets = $$(".marquee, .band .eyebrow, .band .big-h, .count-line, .journey li, .rules-r, .finale");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
+  targets.forEach((el, i) => {
+    el.classList.add("reveal");
+    if (el.matches(".journey li")) el.style.setProperty("--d", ($$(".journey li").indexOf(el) * .12) + "s");
+    io.observe(el);
+  });
 });
 
 try { show(location.hash.slice(1) || "home"); } catch (e) { console.error(e); document.body.dataset.view = "home"; }

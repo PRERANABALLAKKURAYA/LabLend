@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LabLend | Lab equipment borrowing</title>
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1f2b15">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body data-view="home">
@@ -19,8 +20,8 @@
 <header class="top">
   <a class="brand" href="#home" data-go="home" aria-label="LabLend home">
     <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="12" fill="#ffd23f"/>
-      <path d="M5 22h7l3-9 5 18 4-14 3 5h8" fill="none" stroke="#14123a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect width="40" height="40" rx="12" fill="#c3ce6c"/>
+      <path d="M5 22h7l3-9 5 18 4-14 3 5h8" fill="none" stroke="#1f2b15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <span>LabLend</span>
   </a>
@@ -41,6 +42,7 @@
   <section class="hero" id="hero">
     <canvas id="scope" aria-hidden="true"></canvas>
     <div class="hero-in">
+      <span class="eyebrow">DBMS micro project &middot; ABL-2</span>
       <h1 class="hl" aria-label="Borrow the equipment. Return it on time.">
         <span class="ln" data-split>Borrow the</span>
         <span class="ln cycle" aria-hidden="true"><span class="track" id="cycle-track">
@@ -73,6 +75,7 @@
   </div>
 
   <section class="band">
+    <span class="eyebrow">The workflow</span>
     <h2 class="big-h">What happens to one borrow</h2>
     <ol class="journey" id="journey">
       <li class="glass">
@@ -98,6 +101,7 @@
 
   <section class="band rules">
     <div class="rules-l">
+      <span class="eyebrow">The rules</span>
       <h2 class="big-h">The page never decides. MySQL does.</h2>
       <p class="count-line"><b>9</b> tables, <b>9</b> triggers, <b>6</b> procedures and <b>10</b> queries hold every rule. Break one and the transaction rolls back, so nothing half-saved stays behind.</p>
     </div>
@@ -111,6 +115,7 @@
   </section>
 
   <section class="finale">
+    <span class="eyebrow">Your turn</span>
     <h2 class="big-h">Try a borrow. Watch the inspector.</h2>
     <div class="cta">
       <button class="primary big" data-go="operate">Open the bench</button>
@@ -124,7 +129,7 @@
   <section id="main-col">
     <!-- ================= OPERATIONS ================= -->
     <div class="tab" id="tab-operate">
-      <div class="pagehead"><h2>Operations</h2><p>Issue, return and settle. Every button calls a stored procedure.</p></div>
+      <div class="pagehead"><span class="eyebrow">The bench</span><h2>Operations</h2><p>Issue, return and settle. Every button calls a stored procedure.</p></div>
       <div class="stats" id="stats"></div>
       <div class="cards">
         <form class="card glass" id="f-issue">
@@ -171,7 +176,7 @@
 
     <!-- ================= QUERIES ================= -->
     <div class="tab" id="tab-queries">
-      <div class="pagehead"><h2>Queries</h2><p>Ten queries, each across two or three tables. Pick one, read how it works, then run it.</p></div>
+      <div class="pagehead"><span class="eyebrow">Ten queries</span><h2>Queries</h2><p>Ten queries, each across two or three tables. Pick one, read how it works, then run it.</p></div>
       <div class="split">
         <ul id="q-list" class="list"></ul>
         <div id="q-detail"></div>
@@ -180,7 +185,7 @@
 
     <!-- ================= REPORTS ================= -->
     <div class="tab" id="tab-reports">
-      <div class="pagehead"><h2>Reports</h2><p>Lab inventory and student statements, both produced by stored procedures.</p></div>
+      <div class="pagehead"><span class="eyebrow">Stored procedures</span><h2>Reports</h2><p>Lab inventory and student statements, both produced by stored procedures.</p></div>
       <div class="cards">
         <div class="card glass"><h3>Lab inventory <code>sp_lab_inventory_report</code></h3>
           <label>Lab <select id="r-lab"></select></label>
@@ -196,7 +201,7 @@
 
     <!-- ================= TABLES ================= -->
     <div class="tab" id="tab-tables">
-      <div class="pagehead"><h2>Tables</h2><p>Open a table before an action and again after it to see what really changed.</p></div>
+      <div class="pagehead"><span class="eyebrow">Live data</span><h2>Tables</h2><p>Open a table before an action and again after it to see what really changed.</p></div>
       <div class="bar"><label>Table <select id="t-select"></select></label>
         <button class="ghost" id="t-refresh">Refresh</button></div>
       <div id="t-out" class="tblwrap glass"></div>
@@ -204,13 +209,13 @@
 
     <!-- ================= CODE ================= -->
     <div class="tab" id="tab-code">
-      <div class="pagehead"><h2>DB code</h2><p>Everything below lives <b>inside the database</b>. Click one to read its source straight from MySQL (<code>SHOW CREATE ...</code>).</p></div>
+      <div class="pagehead"><span class="eyebrow">Inside MySQL</span><h2>DB code</h2><p>Everything below lives <b>inside the database</b>. Click one to read its source straight from MySQL (<code>SHOW CREATE ...</code>).</p></div>
       <div id="code-list" class="codegrid"></div>
     </div>
 
     <!-- ================= CONSOLE ================= -->
     <div class="tab" id="tab-console">
-      <div class="pagehead"><h2>SQL console</h2><p>Read-only: one <code>SELECT / SHOW / DESCRIBE / EXPLAIN</code> statement. Handy for answering "show me ..." questions in the viva.</p></div>
+      <div class="pagehead"><span class="eyebrow">Read-only</span><h2>SQL console</h2><p>Read-only: one <code>SELECT / SHOW / DESCRIBE / EXPLAIN</code> statement. Handy for answering "show me ..." questions in the viva.</p></div>
       <textarea id="c-sql" rows="5" spellcheck="false">SELECT name, available_qty, total_qty FROM Equipment WHERE available_qty < total_qty;</textarea>
       <button class="primary" id="c-run">Run</button>
       <div id="c-out"></div>
@@ -218,7 +223,7 @@
 
     <!-- ================= SCHEMA ================= -->
     <div class="tab" id="tab-schema">
-      <div class="pagehead"><h2>Schema</h2><p>The ER diagram, then every table with its keys and column types.</p></div>
+      <div class="pagehead"><span class="eyebrow">Structure</span><h2>Schema</h2><p>The ER diagram, then every table with its keys and column types.</p></div>
       <div class="schema-top">
         <a href="{{ url_for('static', filename='er_diagram.png') }}" target="_blank" style="justify-self:center" title="Click to open full size"><img src="{{ url_for('static', filename='er_diagram.png') }}" alt="ER diagram (click to enlarge)" id="er-img"></a>
         <div id="schema-cards" class="schemagrid"></div>
