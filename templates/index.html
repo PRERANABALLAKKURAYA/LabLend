@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabLend | Lab equipment borrowing</title>
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-view="home">
+
+<!-- ambient background shared by every page: colour for the glass to refract -->
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="glow" id="glow" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#home" data-go="home" aria-label="LabLend home">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#ffd23f"/>
+      <path d="M5 22h7l3-9 5 18 4-14 3 5h8" fill="none" stroke="#14123a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>LabLend</span>
+  </a>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="operate">Operations</button>
+    <button data-tab="queries">Queries</button>
+    <button data-tab="reports">Reports</button>
+    <button data-tab="tables">Tables</button>
+    <button data-tab="code">DB Code</button>
+    <button data-tab="console">SQL Console</button>
+    <button data-tab="schema">Schema</button>
+  </nav>
+</header>
+
+<!-- ================= HOME ================= -->
+<div id="home">
+  <section class="hero" id="hero">
+    <canvas id="scope" aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <h1 class="hl" aria-label="Borrow the equipment. Return it on time.">
+        <span class="ln" data-split>Borrow the</span>
+        <span class="ln cycle" aria-hidden="true"><span class="track" id="cycle-track">
+          <span>Oscilloscope.</span><span>Arduino.</span><span>Multimeter.</span><span>Breadboard.</span><span>Raspberry Pi.</span><span>Soldering iron.</span>
+        </span></span>
+        <span class="ln dim" data-split>Return it on time.</span>
+      </h1>
+
+      <div class="hero-foot">
+        <div class="hero-copy">
+          <p>LabLend counts every component on the shelf, flags what is overdue, and fines what comes back broken. The database makes each decision. This page only shows you what it did.</p>
+          <div class="cta">
+            <button class="primary big" data-go="operate">Open the bench</button>
+            <button class="ghost big" data-go="queries">Read the queries</button>
+          </div>
+        </div>
+
+        <aside class="live glass" aria-label="Live numbers from the database">
+          <div class="live-head"><i class="pulse"></i>On the bench right now</div>
+          <div class="live-row"><b id="h-active">-</b><span>items out</span></div>
+          <div class="live-row"><b id="h-overdue">-</b><span>overdue</span></div>
+          <div class="live-row"><b id="h-fines">-</b><span>unpaid fines</span></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee"></div>
+  </div>
+
+  <section class="band">
+    <h2 class="big-h">What happens to one borrow</h2>
+    <ol class="journey" id="journey">
+      <li class="glass">
+        <span class="node">1</span>
+        <h3>Issue</h3>
+        <p>Pick a student and a component. Before anything is saved, triggers check that the account is active, the borrow limit is not reached and the stock is there.</p>
+        <code>sp_issue_equipment</code>
+      </li>
+      <li class="glass">
+        <span class="node">2</span>
+        <h3>Return</h3>
+        <p>Good units go back on the shelf and damaged ones are counted apart. Late days and broken parts turn into fines on their own.</p>
+        <code>sp_return_equipment</code>
+      </li>
+      <li class="glass">
+        <span class="node">3</span>
+        <h3>Settle</h3>
+        <p>Unpaid fines above Rs.500 block the student. Paying them unblocks the account again, with no one clicking anything extra.</p>
+        <code>sp_pay_fine</code>
+      </li>
+    </ol>
+  </section>
+
+  <section class="band rules">
+    <div class="rules-l">
+      <h2 class="big-h">The page never decides. MySQL does.</h2>
+      <p class="count-line"><b>9</b> tables, <b>9</b> triggers, <b>6</b> procedures and <b>10</b> queries hold every rule. Break one and the transaction rolls back, so nothing half-saved stays behind.</p>
+    </div>
+    <ul class="rules-r glass">
+      <li><div><b>A blocked student asks to borrow</b><small>Rejected before the row is written</small></div><code>trg_borrow_validate</code></li>
+      <li><div><b>More requested than the shelf holds</b><small>Rejected, stock stays untouched</small></div><code>trg_borrow_validate</code></li>
+      <li><div><b>More damaged than borrowed on return</b><small>Rejected, borrow stays open</small></div><code>trg_return_validate</code></li>
+      <li><div><b>Stock falls to 20% or less</b><small>A warning is written to the audit log</small></div><code>trg_equipment_low_stock</code></li>
+      <li class="more"><button class="ghost" data-go="code">Read the source of all of them</button></li>
+    </ul>
+  </section>
+
+  <section class="finale">
+    <h2 class="big-h">Try a borrow. Watch the inspector.</h2>
+    <div class="cta">
+      <button class="primary big" data-go="operate">Open the bench</button>
+      <button class="ghost big" data-go="console">Ask the SQL console</button>
+    </div>
+  </section>
+</div>
+
+<!-- ================= APP ================= -->
+<main>
+  <section id="main-col">
+    <!-- ================= OPERATIONS ================= -->
+    <div class="tab" id="tab-operate">
+      <div class="pagehead"><h2>Operations</h2><p>Issue, return and settle. Every button calls a stored procedure.</p></div>
+      <div class="stats" id="stats"></div>
+      <div class="cards">
+        <form class="card glass" id="f-issue">
+          <h3>Issue equipment <code>sp_issue_equipment</code></h3>
+          <label>Student <select name="student_id" id="s-student"></select></label>
+          <label>Equipment <select name="equipment_id" id="s-equip"></select></label>
+          <div class="row2"><label>Quantity <input type="number" name="quantity" value="1" min="1"></label>
+          <label>Days <input type="number" name="days" value="5" min="1"></label></div>
+          <button class="primary">Issue</button>
+          <a class="src" data-kind="procedure" data-name="sp_issue_equipment">view procedure code</a>
+        </form>
+        <form class="card glass" id="f-return">
+          <h3>Return equipment <code>sp_return_equipment</code></h3>
+          <label>Active borrow <select name="borrow_id" id="s-borrow"></select></label>
+          <div class="row2"><label>Damaged qty <input type="number" name="damaged_qty" value="0" min="0"></label>
+          <label>Return date <input type="date" name="return_date" title="blank = today"></label></div>
+          <label>Remarks <input name="remarks" placeholder="e.g. probe cracked"></label>
+          <button class="primary">Return</button>
+          <a class="src" data-kind="procedure" data-name="sp_return_equipment">view procedure code</a>
+        </form>
+        <form class="card glass" id="f-pay">
+          <h3>Pay a fine <code>sp_pay_fine</code></h3>
+          <label>Unpaid fine <select name="fine_id" id="s-fine"></select></label>
+          <button class="primary">Pay</button>
+          <a class="src" data-kind="procedure" data-name="sp_pay_fine">view procedure code</a>
+          <hr>
+          <h3>Mark overdue <code>sp_mark_overdue</code></h3>
+          <button type="button" id="b-overdue" class="ghost">Run overdue check</button>
+        </form>
+        <form class="card glass" id="f-student">
+          <h3>Add student <code>trigger demo</code></h3>
+          <div class="row2"><label>USN <input name="usn" placeholder="1SI23CS099"></label>
+          <label>Dept <input name="department" value="CSE"></label></div>
+          <label>Name <input name="name"></label>
+          <div class="row2"><label>Email <input name="email" type="email"></label>
+          <label>Sem <input name="semester" type="number" value="5" min="1" max="8"></label></div>
+          <button class="primary">Add student</button>
+          <a class="src" data-kind="trigger" data-name="trg_student_create_profile">view trigger code</a>
+        </form>
+      </div>
+      <h3 class="sec">Currently out <small>(live from the database)</small></h3>
+      <div id="active-tbl" class="tblwrap glass"></div>
+    </div>
+
+    <!-- ================= QUERIES ================= -->
+    <div class="tab" id="tab-queries">
+      <div class="pagehead"><h2>Queries</h2><p>Ten queries, each across two or three tables. Pick one, read how it works, then run it.</p></div>
+      <div class="split">
+        <ul id="q-list" class="list"></ul>
+        <div id="q-detail"></div>
+      </div>
+    </div>
+
+    <!-- ================= REPORTS ================= -->
+    <div class="tab" id="tab-reports">
+      <div class="pagehead"><h2>Reports</h2><p>Lab inventory and student statements, both produced by stored procedures.</p></div>
+      <div class="cards">
+        <div class="card glass"><h3>Lab inventory <code>sp_lab_inventory_report</code></h3>
+          <label>Lab <select id="r-lab"></select></label>
+          <button class="primary" id="b-lab">Run report</button>
+          <a class="src" data-kind="procedure" data-name="sp_lab_inventory_report">view procedure code</a></div>
+        <div class="card glass"><h3>Student statement <code>sp_student_statement</code></h3>
+          <label>Student <select id="r-student"></select></label>
+          <button class="primary" id="b-stmt">Run statement</button>
+          <a class="src" data-kind="procedure" data-name="sp_student_statement">view procedure code</a></div>
+      </div>
+      <div id="report-out"></div>
+    </div>
+
+    <!-- ================= TABLES ================= -->
+    <div class="tab" id="tab-tables">
+      <div class="pagehead"><h2>Tables</h2><p>Open a table before an action and again after it to see what really changed.</p></div>
+      <div class="bar"><label>Table <select id="t-select"></select></label>
+        <button class="ghost" id="t-refresh">Refresh</button></div>
+      <div id="t-out" class="tblwrap glass"></div>
+    </div>
+
+    <!-- ================= CODE ================= -->
+    <div class="tab" id="tab-code">
+      <div class="pagehead"><h2>DB code</h2><p>Everything below lives <b>inside the database</b>. Click one to read its source straight from MySQL (<code>SHOW CREATE ...</code>).</p></div>
+      <div id="code-list" class="codegrid"></div>
+    </div>
+
+    <!-- ================= CONSOLE ================= -->
+    <div class="tab" id="tab-console">
+      <div class="pagehead"><h2>SQL console</h2><p>Read-only: one <code>SELECT / SHOW / DESCRIBE / EXPLAIN</code> statement. Handy for answering "show me ..." questions in the viva.</p></div>
+      <textarea id="c-sql" rows="5" spellcheck="false">SELECT name, available_qty, total_qty FROM Equipment WHERE available_qty < total_qty;</textarea>
+      <button class="primary" id="c-run">Run</button>
+      <div id="c-out"></div>
+    </div>
+
+    <!-- ================= SCHEMA ================= -->
+    <div class="tab" id="tab-schema">
+      <div class="pagehead"><h2>Schema</h2><p>The ER diagram, then every table with its keys and column types.</p></div>
+      <div class="schema-top">
+        <a href="{{ url_for('static', filename='er_diagram.png') }}" target="_blank" style="justify-self:center" title="Click to open full size"><img src="{{ url_for('static', filename='er_diagram.png') }}" alt="ER diagram (click to enlarge)" id="er-img"></a>
+        <div id="schema-cards" class="schemagrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= QUERY INSPECTOR ================= -->
+  <aside id="inspector" class="glass">
+    <div class="ins-head"><span>Query Inspector</span><small>what the database just did</small></div>
+    <div id="ins-body"><p class="empty">Run any action, query or report.<br>The exact SQL, the triggers that fired and the table changes will appear here.</p></div>
+  </aside>
+</main>
+
+<footer class="foot">LabLend &mdash; DBMS micro project (ABL-2, 2026-27). Every rule runs inside MySQL.</footer>
+
+<dialog id="src-dlg"><div class="dlg-head"><b id="src-title"></b><button id="src-close" class="ghost">Close</button></div><p id="src-note"></p><pre id="src-code"></pre></dialog>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

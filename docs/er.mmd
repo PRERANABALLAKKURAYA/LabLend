@@ -1,0 +1,74 @@
+erDiagram
+    STUDENTS ||--|| STUDENT_PROFILE : "has (1:1)"
+    STUDENTS ||--o{ BORROW_RECORDS : "makes (1:N)"
+    EQUIPMENT ||--o{ BORROW_RECORDS : "is borrowed in (1:N)"
+    LABS ||--o{ EQUIPMENT : "stores (1:N)"
+    CATEGORIES ||--o{ EQUIPMENT : "classifies (1:N)"
+    BORROW_RECORDS ||--o| RETURNS : "closed by (1:1)"
+    RETURNS ||--o{ FINES : "may incur (1:N)"
+    STUDENTS ||--o{ FINES : "owes (1:N)"
+
+    STUDENTS {
+        int student_id PK
+        varchar usn UK
+        varchar name
+        varchar email UK
+        varchar phone
+        varchar department
+        tinyint semester
+    }
+    STUDENT_PROFILE {
+        int student_id PK,FK
+        varchar address
+        varchar guardian_phone
+        tinyint borrow_limit
+        enum account_status
+    }
+    LABS {
+        int lab_id PK
+        varchar lab_name UK
+        varchar building
+        varchar incharge
+    }
+    CATEGORIES {
+        int category_id PK
+        varchar category_name UK
+        decimal fine_per_day
+        tinyint max_borrow_days
+    }
+    EQUIPMENT {
+        int equipment_id PK
+        varchar name
+        int category_id FK
+        int lab_id FK
+        int total_qty
+        int available_qty
+        int damaged_qty
+        decimal unit_cost
+    }
+    BORROW_RECORDS {
+        int borrow_id PK
+        int student_id FK
+        int equipment_id FK
+        int quantity
+        date borrow_date
+        date due_date
+        enum status
+    }
+    RETURNS {
+        int return_id PK
+        int borrow_id FK,UK
+        date return_date
+        int damaged_qty
+        varchar remarks
+    }
+    FINES {
+        int fine_id PK
+        int return_id FK
+        int student_id FK
+        enum fine_type
+        decimal amount
+        enum status
+        datetime created_on
+        datetime paid_on
+    }
