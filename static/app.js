@@ -128,7 +128,7 @@ async function act(path, body) {
 }
 
 /* ---------- navigation (Home + tabs, hash based so Back works) ---------- */
-const TABS = ["home", "operate", "queries", "reports", "tables", "code", "console", "schema"];
+const TABS = ["home", "operate", "queries", "reports", "tables", "code", "schema"];
 function show(tab) {
   if (!TABS.includes(tab)) tab = "home";
   document.body.dataset.view = tab === "home" ? "home" : "app";
@@ -223,13 +223,6 @@ async function showSource(kind, name, note = "") {
 $$("a.src").forEach(a => a.onclick = () => showSource(a.dataset.kind, a.dataset.name));
 $("#src-close").onclick = () => $("#src-dlg").close();
 
-/* ---------- console ---------- */
-$("#c-run").onclick = async () => {
-  const r = await api("/api/console", {sql: $("#c-sql").value});
-  inspect(r);
-  $("#c-out").innerHTML = r.ok ? `<div class="tblwrap glass" style="margin-top:12px">${table(r.results[0].columns, r.results[0].rows)}</div>` : "";
-};
-
 /* ---------- schema ---------- */
 let schemaLoaded = false;
 async function loadSchema() {
@@ -294,9 +287,9 @@ const scope = safe(() => {
   let w = 0, h = 0, t = 0, mx = .5, my = .5, tx = .5, ty = .5, raf = 0;
   const ctl = {running: true};
   const traces = [
-    {c: "rgba(88,112,34,.55)",  f: 1.0, a: .22, p: 0,   s: .7,  lw: 2.2},
-    {c: "rgba(150,165,64,.45)", f: 1.7, a: .15, p: 1.7, s: -.5, lw: 1.6},
-    {c: "rgba(31,43,21,.22)",   f: .7,  a: .11, p: 3.1, s: .35, lw: 1.4}];
+    {c: "rgba(195,206,108,.95)", f: 1.0, a: .26, p: 0,   s: .9,  lw: 2.2},
+    {c: "rgba(195,206,108,.45)", f: 1.7, a: .17, p: 1.7, s: -.6, lw: 1.5},
+    {c: "rgba(238,241,220,.28)", f: .7,  a: .12, p: 3.1, s: .4,  lw: 1.3}];
   function size() {
     const dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
     w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -304,9 +297,9 @@ const scope = safe(() => {
   function frame() {
     mx += (tx - mx) * .06; my += (ty - my) * .06;
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(31,43,21,.06)"; ctx.lineWidth = 1; ctx.beginPath();
-    for (let x = 0; x <= w; x += w / 12) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
-    for (let y = 0; y <= h; y += h / 6) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.strokeStyle = "rgba(238,241,220,.07)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = 0; x <= w; x += w / 10) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = 0; y <= h; y += h / 4) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
     ctx.stroke();
     const amp = .45 + my * 1.1, freq = 1.4 + mx * 4.5;
     traces.forEach((tr, k) => {
@@ -347,16 +340,45 @@ safe(function journeyLine() {
   io.observe(el);
 });
 
-/* gentle fade-up as each home section enters view */
+/* gentle fade-up as each home section enters view; the big numbers count up */
 safe(function reveal() {
   if (!("IntersectionObserver" in window) || REDUCE) return;
-  const targets = $$(".marquee, .band .eyebrow, .band .big-h, .count-line, .journey li, .rules-r, .finale");
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .12});
-  targets.forEach((el, i) => {
+  const targets = $$(".marquee, .band .eyebrow, .band .big-h, .count-line, .journey li, .tile, .nums, .rules-r, .finale");
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in"); io.unobserve(e.target);
+    $$("b[data-count]", e.target).forEach(b => { b.textContent = "0"; b.dataset.v = 0; countTo(b, b.dataset.count); });
+  }), {threshold: .12});
+  targets.forEach(el => {
     el.classList.add("reveal");
-    if (el.matches(".journey li")) el.style.setProperty("--d", ($$(".journey li").indexOf(el) * .12) + "s");
+    if (el.matches(".journey li, .tile")) el.style.setProperty("--d", ([...el.parentElement.children].indexOf(el) % 3 * .1) + "s");
     io.observe(el);
   });
+});
+
+/* the "rules in action" feed beside the headline: a few lines that rotate */
+safe(function benchFeed() {
+  const feed = $("#feed");
+  const msgs = [
+    ["sp_issue_equipment", "3 x Arduino Uno issued", "ok"],
+    ["trg_borrow_validate", "blocked student rejected", "bad"],
+    ["trg_equipment_low_stock", "stock at 20%, warning logged", "warn"],
+    ["sp_return_equipment", "1 damaged unit, fine created", "ok"],
+    ["sp_pay_fine", "Rs.150 paid, account unblocked", "ok"],
+    ["trg_return_validate", "damaged more than borrowed", "bad"]];
+  let i = 0;
+  const add = () => {
+    const [name, text, kind] = msgs[i++ % msgs.length];
+    const li = document.createElement("li");
+    li.style.setProperty("--c", kind === "ok" ? "var(--ok)" : kind === "bad" ? "var(--bad)" : "var(--warn)");
+    li.innerHTML = `<i></i><code>${name}</code><span>${text}</span>`;
+    feed.append(li);
+    const live = $$("li:not(.out)", feed);
+    if (live.length > 3) { const old = live[0]; old.classList.add("out"); setTimeout(() => old.remove(), 600); }
+  };
+  add(); add(); add();
+  if (REDUCE) return;
+  setInterval(() => { if (document.body.dataset.view === "home") add(); }, 2800);
 });
 
 try { show(location.hash.slice(1) || "home"); } catch (e) { console.error(e); document.body.dataset.view = "home"; }

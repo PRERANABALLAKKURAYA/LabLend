@@ -32,7 +32,6 @@
     <button data-tab="reports">Reports</button>
     <button data-tab="tables">Tables</button>
     <button data-tab="code">DB Code</button>
-    <button data-tab="console">SQL Console</button>
     <button data-tab="schema">Schema</button>
   </nav>
 </header>
@@ -40,32 +39,37 @@
 <!-- ================= HOME ================= -->
 <div id="home">
   <section class="hero" id="hero">
-    <canvas id="scope" aria-hidden="true"></canvas>
     <div class="hero-in">
-      <span class="eyebrow">DBMS micro project &middot; ABL-2</span>
-      <h1 class="hl" aria-label="Borrow the equipment. Return it on time.">
-        <span class="ln" data-split>Borrow the</span>
-        <span class="ln cycle" aria-hidden="true"><span class="track" id="cycle-track">
-          <span>Oscilloscope.</span><span>Arduino.</span><span>Multimeter.</span><span>Breadboard.</span><span>Raspberry Pi.</span><span>Soldering iron.</span>
-        </span></span>
-        <span class="ln dim" data-split>Return it on time.</span>
-      </h1>
-
-      <div class="hero-foot">
-        <div class="hero-copy">
-          <p>LabLend counts every component on the shelf, flags what is overdue, and fines what comes back broken. The database makes each decision. This page only shows you what it did.</p>
-          <div class="cta">
-            <button class="primary big" data-go="operate">Open the bench</button>
-            <button class="ghost big" data-go="queries">Read the queries</button>
-          </div>
+      <div class="hero-l">
+        <span class="eyebrow">DBMS micro project &middot; ABL-2</span>
+        <h1 class="hl" aria-label="Borrow the equipment. Return it on time.">
+          <span class="ln" data-split>Borrow the</span>
+          <span class="ln cycle" aria-hidden="true"><span class="track" id="cycle-track">
+            <span>Oscilloscope.</span><span>Arduino.</span><span>Multimeter.</span><span>Breadboard.</span><span>Raspberry Pi.</span><span>Soldering iron.</span>
+          </span></span>
+          <span class="ln tail" data-split>Return it on time.</span>
+        </h1>
+        <p class="lede">LabLend counts every component on the shelf, flags what is overdue, and fines what comes back broken. The database makes each decision. This page only shows you what it did.</p>
+        <div class="cta">
+          <button class="primary big" data-go="operate">Open the bench</button>
+          <button class="ghost big" data-go="queries">Read the queries</button>
         </div>
+      </div>
 
+      <div class="hero-r">
         <aside class="live glass" aria-label="Live numbers from the database">
           <div class="live-head"><i class="pulse"></i>On the bench right now</div>
-          <div class="live-row"><b id="h-active">-</b><span>items out</span></div>
-          <div class="live-row"><b id="h-overdue">-</b><span>overdue</span></div>
-          <div class="live-row"><b id="h-fines">-</b><span>unpaid fines</span></div>
+          <div class="live-grid">
+            <div class="live-cell"><b id="h-active">-</b><span>items out</span></div>
+            <div class="live-cell"><b id="h-overdue">-</b><span>overdue</span></div>
+            <div class="live-cell"><b id="h-fines">-</b><span>unpaid fines</span></div>
+          </div>
+          <canvas id="scope" aria-hidden="true"></canvas>
+          <div class="live-head sub">Rules in action</div>
+          <ul class="feed" id="feed" aria-hidden="true"></ul>
         </aside>
+        <div class="float f1 glass" aria-hidden="true"><span class="dot">9</span><div><b>Triggers on watch</b><small>every insert, update and return</small></div></div>
+        <div class="float f2 glass" aria-hidden="true"><span class="dot">&#8634;</span><div><b>Rolled back on error</b><small>nothing half-saved stays behind</small></div></div>
       </div>
     </div>
   </section>
@@ -73,6 +77,15 @@
   <div class="marquee" aria-hidden="true">
     <div class="marquee-track" id="marquee"></div>
   </div>
+
+  <section class="band numbers">
+    <div class="nums glass">
+      <div class="num"><b data-count="9">9</b><span>Tables</span><small>1:1, 1:N and M:N relations</small></div>
+      <div class="num"><b data-count="9">9</b><span>Triggers</span><small>validate, log and protect</small></div>
+      <div class="num"><b data-count="6">6</b><span>Procedures</span><small>issue, return, pay and report</small></div>
+      <div class="num"><b data-count="10">10</b><span>Queries</span><small>JOIN, HAVING, NOT EXISTS and more</small></div>
+    </div>
+  </section>
 
   <section class="band">
     <span class="eyebrow">The workflow</span>
@@ -99,11 +112,24 @@
     </ol>
   </section>
 
+  <section class="band">
+    <span class="eyebrow">Explore</span>
+    <h2 class="big-h">Six ways into the database</h2>
+    <div class="tiles">
+      <a class="tile glass" href="#operate" data-go="operate"><span class="ti">01</span><h3>Operations</h3><p>Issue, return and settle. Every button calls a stored procedure.</p><i class="arr">&rarr;</i></a>
+      <a class="tile glass" href="#queries" data-go="queries"><span class="ti">02</span><h3>Queries</h3><p>Ten queries across two or three tables, explained step by step.</p><i class="arr">&rarr;</i></a>
+      <a class="tile glass" href="#reports" data-go="reports"><span class="ti">03</span><h3>Reports</h3><p>Lab inventory and student statements, produced inside MySQL.</p><i class="arr">&rarr;</i></a>
+      <a class="tile glass" href="#tables" data-go="tables"><span class="ti">04</span><h3>Tables</h3><p>Open any table before and after an action to see what changed.</p><i class="arr">&rarr;</i></a>
+      <a class="tile glass" href="#code" data-go="code"><span class="ti">05</span><h3>DB code</h3><p>Triggers, procedures and views, read straight from the database.</p><i class="arr">&rarr;</i></a>
+      <a class="tile glass" href="#schema" data-go="schema"><span class="ti">06</span><h3>Schema</h3><p>The ER diagram and every table with its keys and column types.</p><i class="arr">&rarr;</i></a>
+    </div>
+  </section>
+
   <section class="band rules">
     <div class="rules-l">
       <span class="eyebrow">The rules</span>
       <h2 class="big-h">The page never decides. MySQL does.</h2>
-      <p class="count-line"><b>9</b> tables, <b>9</b> triggers, <b>6</b> procedures and <b>10</b> queries hold every rule. Break one and the transaction rolls back, so nothing half-saved stays behind.</p>
+      <p class="count-line">Every rule lives inside the database. Break one and the transaction rolls back, so nothing half-saved stays behind.</p>
     </div>
     <ul class="rules-r glass">
       <li><div><b>A blocked student asks to borrow</b><small>Rejected before the row is written</small></div><code>trg_borrow_validate</code></li>
@@ -119,7 +145,7 @@
     <h2 class="big-h">Try a borrow. Watch the inspector.</h2>
     <div class="cta">
       <button class="primary big" data-go="operate">Open the bench</button>
-      <button class="ghost big" data-go="console">Ask the SQL console</button>
+      <button class="ghost big" data-go="schema">See the schema</button>
     </div>
   </section>
 </div>
@@ -211,14 +237,6 @@
     <div class="tab" id="tab-code">
       <div class="pagehead"><span class="eyebrow">Inside MySQL</span><h2>DB code</h2><p>Everything below lives <b>inside the database</b>. Click one to read its source straight from MySQL (<code>SHOW CREATE ...</code>).</p></div>
       <div id="code-list" class="codegrid"></div>
-    </div>
-
-    <!-- ================= CONSOLE ================= -->
-    <div class="tab" id="tab-console">
-      <div class="pagehead"><span class="eyebrow">Read-only</span><h2>SQL console</h2><p>Read-only: one <code>SELECT / SHOW / DESCRIBE / EXPLAIN</code> statement. Handy for answering "show me ..." questions in the viva.</p></div>
-      <textarea id="c-sql" rows="5" spellcheck="false">SELECT name, available_qty, total_qty FROM Equipment WHERE available_qty < total_qty;</textarea>
-      <button class="primary" id="c-run">Run</button>
-      <div id="c-out"></div>
     </div>
 
     <!-- ================= SCHEMA ================= -->
